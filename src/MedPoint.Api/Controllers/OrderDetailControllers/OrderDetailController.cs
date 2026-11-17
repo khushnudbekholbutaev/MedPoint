@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MedPoint.Api.Models;
 using MedPoint.Service.Dtos.OrderDetails;
 using MedPoint.Service.Dtos.Orders;
@@ -7,6 +8,7 @@ using MedPoint.Service.Interfaces.OrderDetailServices;
 
 namespace MedPoint.Api.Controllers.OrderDetailControllers
 {
+    [Authorize(Roles = "Admin")]
     public class OrderDetailController(IOrderDetailService orderDetailService) : BaseController
     {
         private readonly IOrderDetailService orderDetailService = orderDetailService;

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MedPoint.Api.Models;
 using MedPoint.Service.Dtos.Categories;
 using MedPoint.Service.Interfaces.ICategoryServices;
@@ -39,6 +40,8 @@ namespace MedPoint.Api.Controllers.CategoryControllers
             return Ok(response);
         }
 
+        [Authorize(Roles = "Admin")]
+
         [HttpPost]
         public async Task<IActionResult> PostAsync([FromBody]CategoryForCreationDto dto, CancellationToken cancellationToken = default)
         {
@@ -51,6 +54,8 @@ namespace MedPoint.Api.Controllers.CategoryControllers
 
             return Ok(response);
         }
+
+        [Authorize(Roles = "Admin")]
 
         [HttpPut("{id}")]
         public async Task<IActionResult> PutAsync(
@@ -67,6 +72,8 @@ namespace MedPoint.Api.Controllers.CategoryControllers
 
             return Ok(response);
         }
+
+        [Authorize(Roles = "Admin")]
 
         [HttpDelete("{id}")]
 

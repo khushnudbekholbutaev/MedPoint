@@ -14,6 +14,7 @@ namespace MedPoint.Service.Dtos.Payments
         public decimal Amount { get; set; }
         public DateTimeOffset PaymentDate { get; set; } = DateTimeOffset.UtcNow;
         public string PaymentMethod { get; set; }
+        public MedPoint.Domain.Enums.PaymentStatus Status { get; set; }
         public int OrderId { get; set; }
     }
 }

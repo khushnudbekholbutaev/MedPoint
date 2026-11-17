@@ -1,4 +1,4 @@
-﻿using MedPoint.Domain.Entities.Orders;
+using MedPoint.Domain.Entities.Orders;
 using MedPoint.Domain.Enums;
 using MedPoint.Service.Dtos.Orders;
 using System;
@@ -19,6 +19,8 @@ namespace MedPoint.Service.Dtos.Users
         public string PhoneNumber { get; set; }
         public string Email { get; set; }
         public string Address { get; set; }
+        public int Age { get; set; }
+        public MedPoint.Domain.Enums.UserStatus Status { get; set; }
         public ICollection<OrderForResultDto> Orders { get; set; }
     }
 }

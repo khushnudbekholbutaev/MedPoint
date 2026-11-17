@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+using MedPoint.Domain.Enums;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using MedPoint.Data.IRepositories;
 using MedPoint.Domain.Entities.Medications;
@@ -29,11 +30,18 @@ namespace MedPoint.Service.Services.PaymentServices
 
         public async Task<PaymentForResultDto> AddAsync(PaymentForCreationDto dto, CancellationToken cancellationToken = default)
         {
+            var orderExists = await orderRepository.SelectAll()
+                .AnyAsync(o => o.Id == dto.OrderId && !o.IsCanceled, cancellationToken);
+            if (!orderExists)
+                throw new MedPointException(404, "Order with this ID is not found.");
+
             var mapped = mapper.Map<Payment>(dto);
+            mapped.Status = PaymentStatus.Completed;
+            mapped.PaymentDate = DateTimeOffset.UtcNow;
             mapped.Amount = await orderRepository.SelectAll()
                                 .Where(od => od.Id == dto.OrderId)
                                 .SelectMany(od => od.Details)
-                                .SumAsync(od => od.Price, cancellationToken);
+                                .SumAsync(od => od.Price * od.Quantity - od.Discount, cancellationToken);
 
             var result = await paymentRepository.CreateAsync(mapped, cancellationToken);
 

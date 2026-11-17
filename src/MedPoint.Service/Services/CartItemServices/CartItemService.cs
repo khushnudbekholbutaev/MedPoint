@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MedPoint.Data.IRepositories;
 using MedPoint.Domain.Entities.CartItems;
 using MedPoint.Domain.Entities.Medications;
@@ -98,6 +98,18 @@ namespace MedPoint.Service.Services.CartItemServices
 
             var updatedItem = await itemsRepository.UpdateAsync(cartItem, cancellationToken);
             return mapper.Map<CartItemForResultDto>(updatedItem);
+        }
+    
+        public async Task<IEnumerable<CartItemForResultDto>> GetByUserAsync(int userId, CancellationToken cancellationToken = default)
+        {
+            var items = await itemsRepository.SelectAll()
+                .Include(i => i.Medication)
+                .AsNoTracking()
+                .Where(i => i.UserId == userId)
+                .OrderBy(i => i.Id)
+                .ToListAsync(cancellationToken);
+
+            return mapper.Map<IEnumerable<CartItemForResultDto>>(items);
         }
     }
 }

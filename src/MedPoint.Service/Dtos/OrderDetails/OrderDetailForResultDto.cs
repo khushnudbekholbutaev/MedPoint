@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,5 +14,6 @@ namespace MedPoint.Service.Dtos.OrderDetails
         public decimal Discount { get; set; }
         public int MedicationId { get; set; }
         public int OrderId { get; set; }
+        public MedPoint.Service.Dtos.Medications.MedicationForResultDto Medication { get; set; }
     }
 }

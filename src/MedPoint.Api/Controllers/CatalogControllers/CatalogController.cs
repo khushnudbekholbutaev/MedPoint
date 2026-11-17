@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MedPoint.Api.Models;
 using MedPoint.Service.Dtos.Catalogs;
 using MedPoint.Service.Dtos.Users;
@@ -39,6 +40,8 @@ namespace MedPoint.Api.Controllers.CatalogControllers
             return Ok(response);
         }
 
+        [Authorize(Roles = "Admin")]
+
         [HttpPost]
         public async Task<IActionResult> PostAsync([FromBody] CatalogForCreationDto dto, CancellationToken cancellationToken = default)
         {
@@ -51,6 +54,8 @@ namespace MedPoint.Api.Controllers.CatalogControllers
 
             return Ok(response);
         }
+
+        [Authorize(Roles = "Admin")]
 
         [HttpDelete("{id}")]
 
@@ -65,6 +70,8 @@ namespace MedPoint.Api.Controllers.CatalogControllers
 
             return Ok(response);
         }
+
+        [Authorize(Roles = "Admin")]
 
         [HttpPut("{id}")]
         public async Task<IActionResult> PutAsync(

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using MedPoint.Data.IRepositories;
 using MedPoint.Domain.Entities.Categories;
@@ -75,6 +75,7 @@ namespace MedPoint.Service.Services.MedicationServices
             };
 
             var mapped = mapper.Map<Medication>(dto);
+            mapped.Description ??= string.Empty;
             mapped.ImageUrl = $"/images/{fileName}";
             mapped.ExpiryDate = DateTime.UtcNow.AddDays(dto.ExpiryDuration);
 
@@ -110,25 +111,25 @@ namespace MedPoint.Service.Services.MedicationServices
                 ?? throw new MedPointException(404, "Medication with this ID is not found.");
 
             mapper.Map(dto, medications);
+            medications.Description ??= string.Empty;
             medications.UpdatedAt = DateTimeOffset.UtcNow;
 
-            var fileName = Guid.NewGuid().ToString() + Path.GetExtension(dto.Image.FileName);
-            string uploadPath = Path.Combine(WebEnvironmentHost.WebRootPath, "images");
-
-            if (!Directory.Exists(uploadPath))
+            // A new image is optional when editing; keep the old one otherwise.
+            if (dto.Image is not null && dto.Image.Length > 0)
             {
+                var fileName = Guid.NewGuid().ToString() + Path.GetExtension(dto.Image.FileName);
+                string uploadPath = Path.Combine(WebEnvironmentHost.WebRootPath, "images");
                 Directory.CreateDirectory(uploadPath);
+
+                using (var streamFile = File.OpenWrite(Path.Combine(uploadPath, fileName)))
+                {
+                    await dto.Image.CopyToAsync(streamFile, cancellationToken);
+                }
+
+                medications.ImageUrl = $"/images/{fileName}";
             }
 
-            string filePath = Path.Combine(uploadPath, fileName);
-
-            using (var streamFile = File.OpenWrite(filePath))
-            {
-                await dto.Image.CopyToAsync(streamFile, cancellationToken);
-            };
-
             var result = await medicationRepository.UpdateAsync(medications, cancellationToken);
-            medications.ImageUrl = $"/images/{fileName}";
 
             return mapper.Map<MedicationForResultDto>(result);
         }

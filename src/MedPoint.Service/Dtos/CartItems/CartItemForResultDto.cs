@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,5 +12,6 @@ namespace MedPoint.Service.Dtos.CartItems
         public int Count { get; set; }
         public int UserId { get; set; }
         public int MedicationId { get; set; }
+        public MedPoint.Service.Dtos.Medications.MedicationForResultDto Medication { get; set; }
     }
 }

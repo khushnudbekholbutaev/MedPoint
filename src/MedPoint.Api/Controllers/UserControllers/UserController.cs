@@ -1,4 +1,6 @@
-﻿using FluentValidation;
+using MedPoint.Api.Extensions;
+using MedPoint.Service.Exceptions;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using MedPoint.Api.Models;
 using MedPoint.Domain.Entities.Users;
@@ -16,6 +18,7 @@ public class UserController(IUserService userService, IValidator<UserForCreation
     private readonly IUserService userService = userService;
     private readonly IValidator<UserForCreationDto> validator = validator;
 
+    [Authorize(Roles = "Admin")]
     [HttpGet]
 
     public async Task<IActionResult> GetAllAsync(CancellationToken cancellationToken = default)
@@ -30,10 +33,19 @@ public class UserController(IUserService userService, IValidator<UserForCreation
         return Ok(response);
     }
 
+    [Authorize]
+    [HttpGet("me")]
+    public async Task<IActionResult> GetMeAsync(CancellationToken cancellationToken = default)
+        => Ok(new Response { StatusCode = 200, Message = "Success", Data = await userService.GetByIdAsync(User.GetUserId(), cancellationToken) });
+
+    [Authorize]
     [HttpGet("{id}")]
 
     public async Task<IActionResult> GetAsync(long id, CancellationToken cancellationToken = default)
     {
+        if (id != User.GetUserId() && !User.IsAdmin())
+            throw new MedPointException(403, "Forbidden");
+
         var response = new Response()
         {
             StatusCode = 200,
@@ -63,6 +75,7 @@ public class UserController(IUserService userService, IValidator<UserForCreation
         return Ok(response);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
 
     public async Task<IActionResult> PostAsync([FromRoute(Name = "id")] long id, CancellationToken cancellationToken = default)
@@ -77,12 +90,16 @@ public class UserController(IUserService userService, IValidator<UserForCreation
         return Ok(response);
     }
 
+    [Authorize]
     [HttpPut("{id}")]
     public async Task<IActionResult> PutAsync(
         [FromRoute(Name = "id")] long id,
         [FromBody] UserForUpdateDto dto,
         CancellationToken cancellationToken = default)
     {
+        if (id != User.GetUserId() && !User.IsAdmin())
+            throw new MedPointException(403, "Forbidden");
+
         var response = new Response()
         {
             StatusCode = 200,

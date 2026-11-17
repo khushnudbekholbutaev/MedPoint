@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using MedPoint.Api.Models;
 using Microsoft.AspNetCore.Http;
 using MedPoint.Service.Dtos.Categories;
@@ -24,7 +24,7 @@ namespace MedPoint.Api.Controllers.MedicationControllers
         private readonly IMedicationService medicationService = medicationService;
         private readonly IRepository<Medication> medications = medications;
 
-        [HttpGet("categoryId")]
+        [HttpGet("category/{categoryId}")]
         public async Task<IActionResult> GetByCategoryAsync(
             [FromRoute]int categoryId,
             [FromQuery]PaginationParams @params, 
@@ -88,6 +88,8 @@ namespace MedPoint.Api.Controllers.MedicationControllers
             return Ok(response);
         }
 
+        [Authorize(Roles = "Admin")]
+
         [HttpPost]
         public async Task<IActionResult> PostAsync(
             [FromForm] MedicationForCreationDto dto, 
@@ -104,6 +106,8 @@ namespace MedPoint.Api.Controllers.MedicationControllers
             return Ok(response);
         }
 
+        [Authorize(Roles = "Admin")]
+
         [HttpPut("{id}")]
         public async Task<IActionResult> PutAsync(
             [FromRoute] long id,
@@ -119,6 +123,8 @@ namespace MedPoint.Api.Controllers.MedicationControllers
 
             return Ok(response);
         }
+
+        [Authorize(Roles = "Admin")]
 
         [HttpDelete("{id}")]
 

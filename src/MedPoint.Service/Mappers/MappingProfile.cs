@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MedPoint.Domain.Entities.Banners;
 using MedPoint.Domain.Entities.CartItems;
 using MedPoint.Domain.Entities.Catalogs;
@@ -49,7 +49,10 @@ public class MappingProfile : Profile
 
         //Order
         CreateMap<Order, OrderForCreationDto>().ReverseMap();
-        CreateMap<Order, OrderForResultDto>().ReverseMap();
+        CreateMap<Order, OrderForResultDto>()
+            .ForMember(d => d.TotalAmount, o => o.MapFrom(s =>
+                s.Details == null ? 0 : s.Details.Sum(d => d.Price * d.Quantity - d.Discount)));
+        CreateMap<OrderForResultDto, Order>();
 
         //Payment
         CreateMap<Payment, PaymentForCreationDto>().ReverseMap();

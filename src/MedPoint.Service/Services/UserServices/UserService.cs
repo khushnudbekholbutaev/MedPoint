@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+using MedPoint.Domain.Enums;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using MedPoint.Data.IRepositories;
 using MedPoint.Domain.Entities.Orders;
@@ -44,7 +45,16 @@ public class UserService(IRepository<User> repository, IMapper mapper) : IUserSe
             throw new MedPointException(409, "User with this email already exists.");
         }
 
+        bool phoneTaken = await userRepository.SelectAll()
+            .AsNoTracking()
+            .AnyAsync(x => x.PhoneNumber == dto.PhoneNumber, cancellationToken);
+        if (phoneTaken)
+            throw new MedPointException(409, "User with this phone number already exists.");
+
         var mapped = mapper.Map<User>(dto);
+        mapped.Status = UserStatus.Customer;
+        mapped.Email ??= string.Empty;
+        mapped.Address ??= string.Empty;
         var HashedPassword = PasswordHelper.Hash(dto.Password);
         mapped.Password = HashedPassword.Hash;
         mapped.Salt = HashedPassword.Salt;

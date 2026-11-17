@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MedPoint.Data.IRepositories;
 using MedPoint.Data.Repositories;
 using MedPoint.Domain.Entities.Banners;
@@ -79,6 +79,7 @@ namespace MedPoint.Service.Services.BannerServices
             };
 
             var mapped = mapper.Map<Banner>(dto);
+            mapped.Description ??= string.Empty;
             mapped.ImageUrl = $"/images/{fileName}";
 
             var result = await bannerRepository.CreateAsync(mapped, cancellationToken);
@@ -110,24 +111,26 @@ namespace MedPoint.Service.Services.BannerServices
                  .FirstOrDefaultAsync(x => x.Id == id, cancellationToken)
                  ?? throw new MedPointException(404, "Banner with this ID is not found.");
 
-            var fileName = Guid.NewGuid().ToString() + Path.GetExtension(dto.Image.FileName);
-            var uploadFile = Path.Combine(WebEnvironmentHost.WebRootPath, "images");
-
-            if(!Directory.Exists(uploadFile))
-            {
-                Directory.CreateDirectory(uploadFile);
-            }
-
-            var filePath = Path.Combine(uploadFile, fileName);
-
-            using(var stream = File.OpenWrite(filePath)) 
-            { 
-                await dto.Image.CopyToAsync(stream, cancellationToken);
-            }
-
+            var oldImage = banners.ImageUrl;
             mapper.Map(dto, banners);
             banners.UpdatedAt = DateTime.UtcNow;
-            banners.ImageUrl = $"/images/{fileName}";
+            banners.ImageUrl = oldImage;
+            banners.Description ??= string.Empty;
+
+            // A new image is optional when editing; keep the old one otherwise.
+            if (dto.Image is not null && dto.Image.Length > 0)
+            {
+                var fileName = Guid.NewGuid().ToString() + Path.GetExtension(dto.Image.FileName);
+                var uploadFile = Path.Combine(WebEnvironmentHost.WebRootPath, "images");
+                Directory.CreateDirectory(uploadFile);
+
+                using (var stream = File.OpenWrite(Path.Combine(uploadFile, fileName)))
+                {
+                    await dto.Image.CopyToAsync(stream, cancellationToken);
+                }
+
+                banners.ImageUrl = $"/images/{fileName}";
+            }
 
             var result = await bannerRepository.UpdateAsync(banners, cancellationToken);
 

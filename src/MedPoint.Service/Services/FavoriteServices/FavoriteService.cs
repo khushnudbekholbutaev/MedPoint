@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MedPoint.Data.IRepositories;
 using MedPoint.Domain.Entities.CartItems;
 using MedPoint.Domain.Entities.Favorites;
@@ -41,6 +41,11 @@ namespace MedPoint.Service.Services.FavoriteServices
                 .FirstOrDefaultAsync(i => i.Id == dto.MedicationId, cancellationToken)
                 ?? throw new MedPointException(404, "Medication with this ID is not found.");
 
+            var exists = await favoriteRepository.SelectAll()
+                .AnyAsync(f => f.UserId == dto.UserId && f.MedicationId == dto.MedicationId, cancellationToken);
+            if (exists)
+                throw new MedPointException(409, "Medication is already in favorites.");
+
             var mapped = mapper.Map<Favorite>(dto);
             var result = await favoriteRepository.CreateAsync(mapped, cancellationToken);
 
@@ -74,6 +79,28 @@ namespace MedPoint.Service.Services.FavoriteServices
                 .Select(g => g.First().Medication)
                 .Take(10)
                 .ToListAsync(cancellationToken);
+        }
+    
+        public async Task<IEnumerable<FavoriteForResultDto>> GetByUserAsync(int userId, CancellationToken cancellationToken = default)
+        {
+            var favorites = await favoriteRepository.SelectAll()
+                .Include(f => f.Medication)
+                .AsNoTracking()
+                .Where(f => f.UserId == userId)
+                .OrderByDescending(f => f.Id)
+                .ToListAsync(cancellationToken);
+
+            return mapper.Map<IEnumerable<FavoriteForResultDto>>(favorites);
+        }
+
+        public async Task<bool> RemoveByMedicationAsync(int userId, int medicationId, CancellationToken cancellationToken = default)
+        {
+            var favorite = await favoriteRepository.SelectAll()
+                .AsNoTracking()
+                .FirstOrDefaultAsync(f => f.UserId == userId && f.MedicationId == medicationId, cancellationToken)
+                ?? throw new MedPointException(404, "Favorite is not found.");
+
+            return await favoriteRepository.DeleteAsync(favorite.Id, cancellationToken);
         }
     }
 }

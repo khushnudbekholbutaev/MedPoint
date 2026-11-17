@@ -1,4 +1,5 @@
-﻿using MedPoint.Api.Models;
+using Microsoft.AspNetCore.Authorization;
+using MedPoint.Api.Models;
 using MedPoint.Service.Dtos.Banners;
 using MedPoint.Service.Dtos.Catalogs;
 using MedPoint.Service.Interfaces.IBannerServices;
@@ -38,6 +39,8 @@ namespace MedPoint.Api.Controllers.BannerControllers
             return Ok(response);
         }
 
+        [Authorize(Roles = "Admin")]
+
         [HttpPost]
         public async Task<IActionResult> PostAsync(
             [FromForm] BannerForCreationDto dto, 
@@ -53,6 +56,8 @@ namespace MedPoint.Api.Controllers.BannerControllers
             return Ok(response);
         }
 
+        [Authorize(Roles = "Admin")]
+
         [HttpDelete("{id}")]
 
         public async Task<IActionResult> DeleteAsync([FromRoute(Name = "id")] long id, CancellationToken cancellationToken = default)
@@ -66,6 +71,8 @@ namespace MedPoint.Api.Controllers.BannerControllers
 
             return Ok(response);
         }
+
+        [Authorize(Roles = "Admin")]
 
         [HttpPut("{id}")]
         public async Task<IActionResult> PutAsync(
