@@ -1,3 +1,10 @@
 ".vs/" 
 /.vs
 .DS_Store
+
+# local config and build output (not committed)
+appsettings.json
+appsettings.*.json
+.env*
+[Bb]in/
+[Oo]bj/
