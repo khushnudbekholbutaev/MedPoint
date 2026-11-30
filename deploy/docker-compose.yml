@@ -1,0 +1,54 @@
+name: medpoint
+
+services:
+  db:
+    image: postgres:17
+    container_name: medpoint.db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: medpoint
+      POSTGRES_PASSWORD: medpoint
+      POSTGRES_DB: medpointdb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medpoint -d medpointdb"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build:
+      context: ..
+      dockerfile: src/MedPoint.Api/Dockerfile
+    container_name: medpoint.api
+    restart: unless-stopped
+    user: "0"
+    ports:
+      - "8081:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=medpointdb;Username=medpoint;Password=medpoint"
+      Admin__PhoneNumber: "+998900000000"
+      Admin__Password: "Admin123!"
+      Admin__Email: "admin@medpoint.uz"
+    volumes:
+      - uploads:/app/wwwroot
+    depends_on:
+      db:
+        condition: service_healthy
+
+  ui:
+    build:
+      context: ../../medpoint-ui
+      args:
+        NEXT_PUBLIC_API_URL: http://192.168.100.242:8081
+    container_name: medpoint.ui
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  uploads:

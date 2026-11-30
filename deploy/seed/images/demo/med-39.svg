@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b82f6" stop-opacity=".12"/><stop offset="1" stop-color="#3b82f6" stop-opacity=".28"/></linearGradient></defs>
+<rect width="400" height="400" fill="url(#g)"/>
+<rect x="110" y="100" width="180" height="170" rx="12" fill="#3b82f6"/><rect x="110" y="100" width="180" height="40" rx="12" fill="#fff" opacity=".35"/><path d="M190 175h20v20h20v20h-20v20h-20v-20h-20v-20h20z" fill="#fff"/>
+<text x="200" y="330" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#0f172a">Plaster set</text>
+<text x="200" y="360" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#475569">Hansaplast</text>
+</svg>
